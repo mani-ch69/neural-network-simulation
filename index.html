@@ -3,768 +3,1151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Tools Finder — Live Internet AI Search</title>
+    <title>Deep Transformer & Neural Network Visualizer Studio</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* Live Internet Sources Panel ke liye extra styles */
-        .sources-panel {
-            display: none;
-            background: #121624;
-            border: 1px solid #2a3454;
-            border-radius: 16px;
-            padding: 16px 18px;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .sources-panel.show {
-            display: flex;
-        }
-
-        .sources-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .sources-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: #7ee787;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-        }
-
-        .search-queries {
-            font-size: 12px;
-            color: #8f9bb8;
-        }
-
-        .sources-links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .source-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            text-decoration: none;
-            padding: 7px 13px;
-            border-radius: 20px;
-            background: #1a2138;
-            border: 1px solid #323e63;
-            color: #9dc1ff;
-            font-size: 12.5px;
-            font-weight: 600;
-            transition: 0.2s;
-        }
-
-        .source-chip:hover {
-            background: #4285f4;
-            border-color: #4285f4;
-            color: #ffffff;
-        }
-
-        .fallback-answer-card {
-            grid-column: 1 / -1;
-            background: #121624;
-            border: 1px solid #2a3454;
-            border-radius: 16px;
-            padding: 18px;
-            line-height: 1.65;
-            white-space: pre-wrap;
-            color: #e8eaed;
-            font-size: 14.5px;
-        }
-    </style>
 </head>
 <body>
-    <div class="app">
-        <header class="hero">
-            <span class="badge-top">✦ LIVE INTERNET AI TOOLS FINDER</span>
-            <h1>Kisi Bhi Kaam Ke Liye Sahi AI Tool Dhundhein</h1>
-            <p>Apna kaam likhein — yeh live internet par search karke best AI tools dhundega, unke official links dega aur batayega ki woh kya hai aur kya kar sakta hai.</p>
+    <div class="studio">
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-icon">✦</span>
+                <div>
+                    <h1>Deep Transformer Neural Network Studio</h1>
+                    <div class="brand-sub">6-Layer Forward Pass • Multi-Head Self-Attention • Residual Skips • Live Backprop</div>
+                </div>
+            </div>
+            <div class="top-metrics">
+                <span class="metric-chip">Neurons: <strong id="neuronCount">47</strong></span>
+                <span class="metric-chip">Synapses: <strong id="synapseCount">0</strong></span>
+                <span class="metric-chip">Loss: <strong id="lossMetric">0.6420</strong></span>
+                <div class="phase-pill" id="phasePill">Status: Ready</div>
+            </div>
         </header>
 
-        <section class="search-shell">
-            <div class="search-box">
-                <div class="search-row">
-                    <input type="text" id="taskInput" placeholder="Kaam likhein (jaise: photo se video banana hai, Hindi voiceover, PDF se notes...)" autocomplete="off">
-                    <button class="find-btn" id="findBtn" onclick="findTools()">Find on Internet</button>
-                </div>
-
-                <div class="categories" id="categoryBar">
-                    <button class="cat-btn active" onclick="filterByCategory('all', this)">All Tools</button>
-                    <button class="cat-btn" onclick="filterByCategory('writing', this)">Chat & Writing</button>
-                    <button class="cat-btn" onclick="filterByCategory('image', this)">Image & Logo</button>
-                    <button class="cat-btn" onclick="filterByCategory('video', this)">Video & Reels</button>
-                    <button class="cat-btn" onclick="filterByCategory('audio', this)">Voice & Music</button>
-                    <button class="cat-btn" onclick="filterByCategory('coding', this)">Coding & Web</button>
-                    <button class="cat-btn" onclick="filterByCategory('study', this)">Study, PPT & PDF</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- Gemini API Key Bar (Live Google Search enable karne ke liye) -->
-        <section class="api-panel">
-            <label for="apiKeyInput">Gemini API Key (Live Web Search):</label>
+        <section class="api-bar">
+            <label for="apiKeyInput">Gemini API Key (gemini-3.5-flash-lite):</label>
             <input type="password" id="apiKeyInput" placeholder="aistudio.google.com se apni free key paste karein...">
-            <button class="connect-btn" onclick="saveApiKey()">Connect Live Search</button>
-            <span class="mode-badge" id="modeBadge">● Directory Mode (Live Search ke liye Key dalein)</span>
+            <button class="btn-outline" onclick="saveApiKey()">Connect AI</button>
+            <button class="btn-backprop" id="backpropBtn" onclick="runBackpropStep()">⟲ Backprop Step</button>
+            <button class="btn-outline" onclick="randomizeWeights()">↻ Reset Weights</button>
+            <span class="api-status" id="apiStatus">● Demo Mode</span>
         </section>
 
-        <div class="result-bar">
-            <h2 id="resultHeading">Popular AI Tools</h2>
-            <span class="result-meta" id="resultMeta"></span>
-        </div>
-
-        <div class="loader" id="loader">
-            <div class="spinner">✦</div>
-            <div id="loaderText">Live internet par best AI tools aur unke links search kar rahe hain...</div>
-        </div>
-
-        <main class="tools-grid" id="toolsGrid"></main>
-
-        <!-- Live Google Search se mile verified web links -->
-        <section class="sources-panel" id="sourcesPanel">
-            <div class="sources-header">
-                <span class="sources-title">🌐 Live Internet Search Verified Links</span>
-                <span class="search-queries" id="searchQueriesText"></span>
+        <section class="control-card">
+            <div class="input-row">
+                <input type="text" id="questionInput" placeholder="Koi bhi sawaal likhein (jaise: Self-Attention kaise kaam karta hai? ya 480 * 15 / 6)" autocomplete="off">
+                <button class="ask-btn" id="askBtn" onclick="runNetwork()">⚡ Forward Pass</button>
             </div>
-            <div class="sources-links" id="sourcesLinks"></div>
+
+            <div class="hyper-bar">
+                <div class="control-group">
+                    <label for="actSelect">Activation:</label>
+                    <select id="actSelect" onchange="recomputeMathOnly()">
+                        <option value="gelu" selected>GELU (Transformer)</option>
+                        <option value="relu">ReLU</option>
+                        <option value="sigmoid">Sigmoid</option>
+                        <option value="tanh">Tanh</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="tempSlider">Temp (T):</label>
+                    <input type="range" id="tempSlider" min="0.2" max="2.0" step="0.1" value="0.8" oninput="onHyperChange()">
+                    <span class="val-pill" id="tempVal">0.8</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="lrSlider">Learn Rate (η):</label>
+                    <input type="range" id="lrSlider" min="0.02" max="0.5" step="0.02" value="0.18" oninput="onHyperChange()">
+                    <span class="val-pill" id="lrVal">0.18</span>
+                </div>
+
+                <div class="control-group">
+                    <label for="speedSlider">Speed:</label>
+                    <input type="range" id="speedSlider" min="0.4" max="2.2" step="0.2" value="1.0" oninput="onHyperChange()">
+                    <span class="val-pill" id="speedVal">1.0x</span>
+                </div>
+
+                <label class="toggle-label">
+                    <input type="checkbox" id="showSkips" checked> Residual Skips
+                </label>
+                <label class="toggle-label">
+                    <input type="checkbox" id="showAttnArcs" checked> Attention Arcs
+                </label>
+            </div>
+
+            <div class="samples">
+                <span>Try karein:</span>
+                <button class="chip" onclick="trySample('Transformer self attention kaise kaam karta hai?')">Self-Attention</button>
+                <button class="chip" onclick="trySample('Backpropagation aur gradient descent kya hai?')">Backprop</button>
+                <button class="chip" onclick="trySample('256 * 14 + 920')">Math: 256*14+920</button>
+                <button class="chip" onclick="trySample('Quantum computing kya hota hai?')">Quantum AI</button>
+                <button class="chip" onclick="trySample('ISRO Gaganyaan mission')">ISRO (Web)</button>
+            </div>
         </section>
 
-        <div class="extra-search" id="extraSearch" style="display: none;">
-            <p id="extraText">Aur naye AI tools dekhne hain?</p>
-            <a href="#" target="_blank" rel="noopener noreferrer" class="google-btn" id="extraGoogleLink">Google par aur tools dekhein ↗</a>
-        </div>
+        <section class="workspace">
+            <div class="canvas-card">
+                <div class="canvas-inner">
+                    <div class="canvas-toolbar">
+                        <span>💡 Tip: Kisi bhi neuron par <strong>Click</strong> karein uske exact weights &amp; math inspect karne ke liye</span>
+                        <div class="legend">
+                            <span class="legend-item"><i class="dot dot-pos"></i> +Weight</span>
+                            <span class="legend-item"><i class="dot dot-neg"></i> -Weight</span>
+                            <span class="legend-item"><i class="dot dot-skip"></i> Residual Skip</span>
+                            <span class="legend-item"><i class="dot dot-grad"></i> Backprop Gradient</span>
+                        </div>
+                    </div>
+                    <canvas id="nnCanvas"></canvas>
+                    <div class="layer-labels">
+                        <div><strong>L0: Input</strong>Token IDs</div>
+                        <div><strong>L1: Embed</strong>Positional Enc</div>
+                        <div><strong>L2: Attention</strong>Multi-Head QKV</div>
+                        <div><strong>L3: FFN-1</strong>12D Expand</div>
+                        <div><strong>L4: Reasoning</strong>Add &amp; Norm</div>
+                        <div><strong>L5: Output</strong>Softmax Logits</div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="side-panel">
+                <div class="panel-box">
+                    <div class="panel-title">
+                        <span>🔬 Neuron Inspector</span>
+                        <button class="mini-clear" onclick="clearSelection()">Unlock</button>
+                    </div>
+
+                    <div class="inspector-grid">
+                        <div class="stat-box">
+                            <span>Selected Node</span>
+                            <strong id="inspNode">Click a Neuron</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Layer</span>
+                            <strong id="inspLayer">—</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Pre-Act (z = Σwx+b)</span>
+                            <strong id="inspZ">0.000</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Activation (a)</span>
+                            <strong id="inspA">0.000</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Bias (b)</span>
+                            <strong id="inspB">0.000</strong>
+                        </div>
+                        <div class="stat-box">
+                            <span>Last Gradient (δ)</span>
+                            <strong id="inspGrad">0.000</strong>
+                        </div>
+                    </div>
+
+                    <div class="formula-box" id="inspFormula">
+                        a = GELU(Σ wᵢ · xᵢ + b)<br>Kisi bhi neuron par click karke uska live math inspect karein.
+                    </div>
+
+                    <div style="font-size: 11px; color: #8896b8; font-weight: 700; text-transform: uppercase;">Top Incoming Synapses</div>
+                    <div class="weights-list" id="weightsList">
+                        <div style="font-size: 11.5px; color: #64748b;">Abhi koi neuron selected nahi hai.</div>
+                    </div>
+                </div>
+
+                <div class="panel-box">
+                    <div class="panel-title">
+                        <span>📉 Live Backprop Loss Curve</span>
+                        <span style="font-family: Consolas, monospace; font-size: 11px; color: #fb923c;" id="epochLabel">Step 0</span>
+                    </div>
+                    <canvas id="lossCanvas"></canvas>
+                </div>
+            </aside>
+        </section>
+
+        <section class="analytics-grid">
+            <div class="panel-box">
+                <div class="panel-title">
+                    <span>🔥 Multi-Head Self-Attention Matrix</span>
+                    <div class="head-tabs" id="headTabs">
+                        <button class="head-btn active" onclick="selectHead(0, this)">H1: Syntax</button>
+                        <button class="head-btn" onclick="selectHead(1, this)">H2: Semantics</button>
+                        <button class="head-btn" onclick="selectHead(2, this)">H3: Context</button>
+                        <button class="head-btn" onclick="selectHead(3, this)">H4: Position</button>
+                    </div>
+                </div>
+                <div class="heatmap-wrap" id="heatmapWrap"></div>
+            </div>
+
+            <div class="panel-box">
+                <div class="panel-title">
+                    <span>📟 Real-Time Computation Telemetry</span>
+                    <button class="mini-clear" onclick="clearLogs()">Clear</button>
+                </div>
+                <div class="telemetry-log" id="telemetryLog"></div>
+            </div>
+        </section>
+
+        <section class="output-card">
+            <div class="output-header">
+                <span class="output-label">⚡ Neural Output Stream (Decoded Response)</span>
+                <span class="route-tag" id="routeTag">Waiting for Forward Pass</span>
+            </div>
+            <div class="answer-text" id="answerText">Upar koi bhi sawaal likhein aur "⚡ Forward Pass" dabayein. Real mathematical activations, Multi-Head Attention scores aur output probabilities calculate hongi.</div>
+        </section>
     </div>
 
     <script>
-        const taskInput = document.getElementById('taskInput');
-        const findBtn = document.getElementById('findBtn');
-        const toolsGrid = document.getElementById('toolsGrid');
-        const resultHeading = document.getElementById('resultHeading');
-        const resultMeta = document.getElementById('resultMeta');
-        const loader = document.getElementById('loader');
-        const loaderText = document.getElementById('loaderText');
-        const apiKeyInput = document.getElementById('apiKeyInput');
-        const modeBadge = document.getElementById('modeBadge');
-        const sourcesPanel = document.getElementById('sourcesPanel');
-        const searchQueriesText = document.getElementById('searchQueriesText');
-        const sourcesLinks = document.getElementById('sourcesLinks');
-        const extraSearch = document.getElementById('extraSearch');
-        const extraText = document.getElementById('extraText');
-        const extraGoogleLink = document.getElementById('extraGoogleLink');
+        // Safe storage helpers (agar VS Code preview/browser mein localStorage blocked ho toh crash nahi hoga)
+        function safeGetStorage(key) {
+            try { return window.localStorage.getItem(key) || ''; } catch (e) { return ''; }
+        }
+        function safeSetStorage(key, val) {
+            try {
+                if (val) window.localStorage.setItem(key, val);
+                else window.localStorage.removeItem(key);
+            } catch (e) {}
+        }
 
-        let savedApiKey = localStorage.getItem('ai_tools_finder_key') || '';
+        const $ = (id) => document.getElementById(id);
 
-        const aiToolsDB = [
-            {
-                name: 'Google Gemini',
-                category: 'writing',
-                categoryLabel: 'Chat, Research & All-in-One',
-                pricing: 'Freemium',
-                whatIsIt: 'Google ka multimodal AI assistant jo text, images, code aur files samajh kar har tarah ke kaam mein madad karta hai.',
-                canDo: [
-                    'Hindi, Hinglish aur English mein sawaalon ke jawab aur articles likhna',
-                    'Photos/PDF samajhna, coding help aur daily planning karna',
-                    'Google Search aur Docs ke saath smart research karna'
-                ],
-                url: 'https://gemini.google.com',
-                keywords: ['chat', 'writing', 'article', 'email', 'research', 'hindi', 'assistant', 'plan', 'homework', 'coding', 'summary', 'blog']
-            },
-            {
-                name: 'ChatGPT',
-                category: 'writing',
-                categoryLabel: 'Chat & Content Writing',
-                pricing: 'Freemium',
-                whatIsIt: 'OpenAI ka popular conversational AI tool jo likhne, sochne, brainstorm karne aur coding mein bahut tez hai.',
-                canDo: [
-                    'Blog posts, YouTube scripts, captions aur emails likhna',
-                    'Complex topics ko aasan bhasha mein samjhana',
-                    'Data analyze karna aur custom AI prompts/ideas banana'
-                ],
-                url: 'https://chatgpt.com',
-                keywords: ['chat', 'script', 'youtube', 'writing', 'blog', 'email', 'resume', 'story', 'ideas', 'caption', 'instagram', 'copywriting']
-            },
-            {
-                name: 'Perplexity AI',
-                category: 'study',
-                categoryLabel: 'Live Internet Search & Research',
-                pricing: 'Freemium',
-                whatIsIt: 'Ek AI-powered search engine jo seedha internet ke live sources padh kar accurate jawab aur citations deta hai.',
-                canDo: [
-                    'Latest news, stats aur real-time internet information dhundna',
-                    'Har jawab ke saath asli website links (sources) dena',
-                    'Deep research aur product comparisons minutes mein karna'
-                ],
-                url: 'https://www.perplexity.ai',
-                keywords: ['search', 'google', 'research', 'news', 'fact', 'study', 'internet', 'find', 'latest', 'sources']
-            },
-            {
-                name: 'NotebookLM',
-                category: 'study',
-                categoryLabel: 'Study, Notes & PDF Reader',
-                pricing: 'Free',
-                whatIsIt: 'Google ka AI research aur study notebook jo aapke khud ke PDFs, notes aur YouTube videos se seekhta hai.',
-                canDo: [
-                    'Lambe PDFs aur textbooks ke short notes aur study guides banana',
-                    'Aapke notes ko audio podcast (Audio Overview) mein badalna',
-                    'Sirf aapke uploaded documents ke basis par exact sawaal-jawab dena'
-                ],
-                url: 'https://notebooklm.google.com',
-                keywords: ['pdf', 'study', 'notes', 'padhai', 'exam', 'book', 'summary', 'document', 'podcast', 'youtube', 'college']
-            },
-            {
-                name: 'Gamma AI',
-                category: 'study',
-                categoryLabel: 'PPT & Presentations',
-                pricing: 'Freemium',
-                whatIsIt: 'Sirf ek topic likh kar seconds mein modern aur professional presentations (PPT) banane wala AI tool.',
-                canDo: [
-                    'Ek prompt se poora PowerPoint deck aur slides design karna',
-                    'Automatically relevant AI images, charts aur clean layout set karna',
-                    'Slides ko direct PPT ya PDF format mein export karna'
-                ],
-                url: 'https://gamma.app',
-                keywords: ['ppt', 'presentation', 'slides', 'powerpoint', 'college', 'project', 'pitch', 'deck', 'office']
-            },
-            {
-                name: 'Canva Magic Studio',
-                category: 'image',
-                categoryLabel: 'Graphic Design, Thumbnail & Poster',
-                pricing: 'Freemium',
-                whatIsIt: 'Beginners aur creators ke liye sabse aasan online design platform jismein built-in AI tools milte hain.',
-                canDo: [
-                    'YouTube thumbnails, Instagram posts, banners aur resumes banana',
-                    'Magic Eraser se photo se unwanted cheezein aur background hatana',
-                    'Text likh kar AI images aur templates turant generate karna'
-                ],
-                url: 'https://www.canva.com',
-                keywords: ['design', 'poster', 'thumbnail', 'youtube', 'instagram', 'banner', 'resume', 'cv', 'logo', 'photo', 'card', 'flyer', 'social media']
-            },
-            {
-                name: 'Ideogram AI',
-                category: 'image',
-                categoryLabel: 'Logo, Poster & Text-in-Image',
-                pricing: 'Freemium',
-                whatIsIt: 'Ek special AI image generator jo images ke andar bilkul saaf aur sahi spelling wala text likh sakta hai.',
-                canDo: [
-                    'Business ya YouTube channel ke liye creative logos banana',
-                    'T-shirt designs, typography posters aur stickers generate karna',
-                    'High-quality illustrations aur marketing graphics banana'
-                ],
-                url: 'https://ideogram.ai',
-                keywords: ['logo', 'text', 'poster', 'tshirt', 'brand', 'image', 'graphic', 'sticker', 'thumbnail', 'design']
-            },
-            {
-                name: 'Leonardo AI',
-                category: 'image',
-                categoryLabel: 'AI Art & Realistic Images',
-                pricing: 'Freemium',
-                whatIsIt: 'High-detail AI images, game characters aur cinematic art banane ke liye powerful platform jismein daily free credits milte hain.',
-                canDo: [
-                    'Photorealistic portraits, 3D art aur anime visuals banana',
-                    'Game assets, product mockups aur concept art generate karna',
-                    'Purani photos ko enhance aur upscale karna'
-                ],
-                url: 'https://leonardo.ai',
-                keywords: ['image', 'photo', 'tasveer', 'art', '3d', 'anime', 'character', 'realistic', 'wallpaper', 'picture', 'draw']
-            },
-            {
-                name: 'Remove.bg',
-                category: 'image',
-                categoryLabel: 'Photo Background Remover',
-                pricing: 'Freemium',
-                whatIsIt: 'Sirf 1 click aur 5 second mein kisi bhi photo ka background bilkul clean tarike se hatane wala AI tool.',
-                canDo: [
-                    'Product photos, passport photos aur thumbnails ka background remove karna',
-                    'Transparent PNG download karna ya naya background lagana',
-                    'Bina Photoshop aaye fast photo cutout banana'
-                ],
-                url: 'https://www.remove.bg',
-                keywords: ['background', 'remove', 'bg', 'cutout', 'png', 'photo', 'edit', 'passport', 'product']
-            },
-            {
-                name: 'CapCut AI',
-                category: 'video',
-                categoryLabel: 'Reels, Shorts & Video Editing',
-                pricing: 'Freemium',
-                whatIsIt: 'Instagram Reels, YouTube Shorts aur long videos ko fast aur smart tarike se edit karne wala popular AI video editor.',
-                canDo: [
-                    'Auto Captions (subtitles) 1 click mein generate karna',
-                    'Script se AI video banana aur background noise hatana',
-                    'Trending transitions, effects aur auto-reframe lagana'
-                ],
-                url: 'https://www.capcut.com',
-                keywords: ['video', 'edit', 'editing', 'reels', 'shorts', 'youtube', 'instagram', 'captions', 'subtitles', 'cut']
-            },
-            {
-                name: 'Runway ML',
-                category: 'video',
-                categoryLabel: 'Text-to-Video & AI Filmmaking',
-                pricing: 'Freemium',
-                whatIsIt: 'Cinematic AI videos banane aur professional video effects lagane ke liye sabse famous AI video studio.',
-                canDo: [
-                    'Sirf text likh kar ya ek photo upload karke realistic video banana',
-                    'Video se koi bhi unwanted object ya person remove karna',
-                    'AI green screen, slow motion aur camera motion control karna'
-                ],
-                url: 'https://runwayml.com',
-                keywords: ['video', 'text to video', 'image to video', 'animation', 'film', 'movie', 'cinematic', 'vfx', 'ai video']
-            },
-            {
-                name: 'ElevenLabs',
-                category: 'audio',
-                categoryLabel: 'Realistic AI Voiceover & Dubbing',
-                pricing: 'Freemium',
-                whatIsIt: 'Duniya ke sabse natural aur insaan jaisi awaaz (voiceover) generate karne wala AI audio tool.',
-                canDo: [
-                    'Hindi aur English mein YouTube/Reels ke liye realistic voiceover banana',
-                    'Voice cloning se apni khud ki awaaz ka AI model banana',
-                    'Audiobooks, podcasts aur sound effects generate karna'
-                ],
-                url: 'https://elevenlabs.io',
-                keywords: ['voice', 'awaaz', 'audio', 'voiceover', 'dubbing', 'speech', 'tts', 'text to speech', 'podcast', 'sound', 'youtube']
-            },
-            {
-                name: 'Suno AI',
-                category: 'audio',
-                categoryLabel: 'AI Song & Music Generator',
-                pricing: 'Freemium',
-                whatIsIt: 'Sirf lyrics ya ek idea likh kar poore vocals aur music ke saath asli gaana banane wala AI tool.',
-                canDo: [
-                    'Hindi, Punjabi ya English mein kisi bhi mood ka full song banana',
-                    'Videos ke liye copyright-free background music generate karna',
-                    'Apni likhi shayari ya rap ko studio-quality gaane mein badalna'
-                ],
-                url: 'https://suno.com',
-                keywords: ['music', 'song', 'gaana', 'gana', 'rap', 'beat', 'bgm', 'audio', 'lyrics', 'sing']
-            },
-            {
-                name: 'Cursor AI',
-                category: 'coding',
-                categoryLabel: 'AI Code Editor (VS Code Based)',
-                pricing: 'Freemium',
-                whatIsIt: 'VS Code par bana ek AI-first code editor jo aapke poore project ko samajh kar khud code likh aur fix kar sakta hai.',
-                canDo: [
-                    'Natural language mein bol kar poori website ya app code karwana',
-                    'Multiple files ek saath edit karna aur bugs automatically fix karna',
-                    'Naye developers ko code line-by-line samjhana'
-                ],
-                url: 'https://www.cursor.com',
-                keywords: ['code', 'coding', 'programming', 'website', 'app', 'developer', 'vs code', 'debug', 'html', 'python', 'javascript']
-            },
-            {
-                name: 'GitHub Copilot',
-                category: 'coding',
-                categoryLabel: 'VS Code AI Coding Assistant',
-                pricing: 'Freemium',
-                whatIsIt: 'VS Code ke andar seedha chalne wala AI coding partner jo type karte waqt live code suggest karta hai.',
-                canDo: [
-                    'VS Code mein real-time code autocomplete aur functions likhna',
-                    'Agent mode se naye features build aur errors solve karna',
-                    'HTML, CSS, JS, Python, Java sabhi languages mein madad karna'
-                ],
-                url: 'https://github.com/features/copilot',
-                keywords: ['coding', 'vs code', 'github', 'programming', 'autocomplete', 'developer', 'bug', 'error', 'website']
-            },
-            {
-                name: 'Napkin AI',
-                category: 'study',
-                categoryLabel: 'Text-to-Diagrams & Flowcharts',
-                pricing: 'Freemium',
-                whatIsIt: 'Aapke likhe hue plain text ko seconds mein sundar diagrams, flowcharts aur infographics mein badalne wala tool.',
-                canDo: [
-                    'Study notes ya business ideas ke visual flowcharts banana',
-                    'PPT aur blogs ke liye clean mind maps aur charts export karna',
-                    'Bina graphic designer ke visual explanations tayar karna'
-                ],
-                url: 'https://www.napkin.ai',
-                keywords: ['diagram', 'flowchart', 'chart', 'infographic', 'mindmap', 'visual', 'ppt', 'notes', 'study', 'explain']
-            }
+        const layerNames = [
+            'L0: Token Input',
+            'L1: Embedding + PosEnc',
+            'L2: Multi-Head Attention',
+            'L3: FFN Expand (12D)',
+            'L4: Deep Reasoning',
+            'L5: Softmax Output'
         ];
+        const layerColors = ['#38bdf8', '#60a5fa', '#818cf8', '#a855f7', '#c084fc', '#f43f5e'];
+        const outputLabels = ['Transformer AI', 'Math Engine', 'Web Search', 'Code & Logic', 'Creative Chat'];
 
-        function updateModeUI() {
+        let canvas, ctx, lossCanvas, lctx;
+        let width = 800, height = 490;
+        let layers = [];
+        let connections = [];
+        let skipConnections = [];
+        let pulses = [];
+        let currentTokens = ['Self', 'Attention', 'Neural', 'Network', 'Demo'];
+        let tokenVectors = [];
+        let attentionHeads = [];
+        let activeHead = 0;
+
+        let isRunning = false;
+        let activeOutputIndex = 0;
+        let selectedNode = null;
+        let hoveredNode = null;
+        let trainStep = 0;
+        let lossHistory = [0.89, 0.78, 0.71, 0.64];
+        let savedApiKey = safeGetStorage('nn_gemini_api_key');
+
+        function hashStr(str, seed = 1) {
+            let h = 2166136261 ^ seed;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0) / 4294967295;
+        }
+
+        function tokenToId(tok) {
+            return 1000 + Math.floor(hashStr(tok.toLowerCase(), 77) * 48000);
+        }
+
+        function activate(z, fnName) {
+            if (fnName === 'relu') return Math.max(0, z);
+            if (fnName === 'sigmoid') return 1 / (1 + Math.exp(-z));
+            if (fnName === 'tanh') return Math.tanh(z);
+            const c = Math.sqrt(2 / Math.PI) * (z + 0.044715 * z * z * z);
+            return 0.5 * z * (1 + Math.tanh(c));
+        }
+
+        function activateDeriv(z, fnName) {
+            const eps = 0.001;
+            return (activate(z + eps, fnName) - activate(z - eps, fnName)) / (2 * eps);
+        }
+
+        function softmax(arr, temp = 1.0) {
+            const t = Math.max(0.15, temp);
+            const scaled = arr.map(v => v / t);
+            const maxVal = Math.max(...scaled);
+            const exps = scaled.map(v => Math.exp(v - maxVal));
+            const sum = exps.reduce((a, b) => a + b, 0) || 1;
+            return exps.map(e => e / sum);
+        }
+
+        function addLog(tag, msg, cls = '') {
+            const logEl = $('telemetryLog');
+            if (!logEl) return;
+            const ts = new Date().toTimeString().slice(0, 8);
+            const div = document.createElement('div');
+            div.className = 'log-line';
+            div.innerHTML = `<span class="ts">[${ts}]</span> <span class="tag">${tag}</span> <span class="${cls}">${msg}</span>`;
+            logEl.appendChild(div);
+            logEl.scrollTop = logEl.scrollHeight;
+            while (logEl.children.length > 60) logEl.removeChild(logEl.firstChild);
+        }
+
+        function clearLogs() {
+            const logEl = $('telemetryLog');
+            if (logEl) logEl.innerHTML = '';
+        }
+
+        function updateKeyUI() {
+            const keyIn = $('apiKeyInput');
+            const st = $('apiStatus');
+            if (!keyIn || !st) return;
             if (savedApiKey) {
-                apiKeyInput.value = savedApiKey;
-                modeBadge.textContent = '● Live Google Search ON';
-                modeBadge.classList.add('live');
+                keyIn.value = savedApiKey;
+                st.textContent = '● Real AI Connected';
+                st.classList.add('connected');
             } else {
-                modeBadge.textContent = '● Directory Mode (Live Search ke liye Key dalein)';
-                modeBadge.classList.remove('live');
+                st.textContent = '● Demo Mode';
+                st.classList.remove('connected');
             }
         }
 
         function saveApiKey() {
-            savedApiKey = apiKeyInput.value.trim();
-            if (savedApiKey) {
-                localStorage.setItem('ai_tools_finder_key', savedApiKey);
-            } else {
-                localStorage.removeItem('ai_tools_finder_key');
-            }
-            updateModeUI();
+            savedApiKey = ($('apiKeyInput')?.value || '').trim();
+            safeSetStorage('nn_gemini_api_key', savedApiKey);
+            addLog('API', savedApiKey ? 'Gemini 3.5 Flash-Lite key connected.' : 'Key removed. Switched to Demo Mode.', savedApiKey ? 'ok' : '');
+            updateKeyUI();
         }
 
-        function safeUrl(url, toolName) {
-            if (typeof url === 'string' && /^https?:\/\//i.test(url.trim())) {
-                return url.trim();
-            }
-            return `https://www.google.com/search?q=${encodeURIComponent(toolName + ' AI tool official website')}`;
+        function onHyperChange() {
+            if ($('tempVal')) $('tempVal').textContent = Number($('tempSlider').value).toFixed(1);
+            if ($('lrVal')) $('lrVal').textContent = Number($('lrSlider').value).toFixed(2);
+            if ($('speedVal')) $('speedVal').textContent = `${Number($('speedSlider').value).toFixed(1)}x`;
+            recomputeMathOnly();
         }
 
-        function renderVerifiedSources(sources = [], queries = []) {
-            sourcesLinks.innerHTML = '';
-            if (!sources || sources.length === 0) {
-                sourcesPanel.classList.remove('show');
-                return;
-            }
+        function buildNetwork(tokens, keepWeights = false) {
+            if (!canvas || !ctx) return;
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            width = rect.width > 50 ? rect.width : (canvas.parentElement?.clientWidth || 820);
+            height = rect.height > 50 ? rect.height : 490;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            searchQueriesText.textContent = queries.length > 0
-                ? `Google Search: "${queries.slice(0, 2).join('", "')}"`
-                : 'Google Search Grounding';
+            const clean = tokens.slice(0, 6);
+            while (clean.length < 4) clean.push('<PAD>');
+            currentTokens = clean;
 
-            const seen = new Set();
-            sources.forEach(src => {
-                if (!src.uri || seen.has(src.uri)) return;
-                seen.add(src.uri);
-
-                const a = document.createElement('a');
-                a.className = 'source-chip';
-                a.href = src.uri;
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.textContent = `${src.title || 'Web Source'} ↗`;
-                sourcesLinks.appendChild(a);
-            });
-
-            if (sourcesLinks.children.length > 0) {
-                sourcesPanel.classList.add('show');
-            } else {
-                sourcesPanel.classList.remove('show');
-            }
-        }
-
-        function renderTools(tools, heading, metaText, queryForGoogle = '', verifiedSources = [], searchQueries = []) {
-            toolsGrid.innerHTML = '';
-            resultHeading.textContent = heading;
-            resultMeta.textContent = metaText;
-            renderVerifiedSources(verifiedSources, searchQueries);
-
-            if (!tools || tools.length === 0) {
-                const empty = document.createElement('div');
-                empty.className = 'loader show';
-                empty.textContent = 'Built-in directory mein exact match nahi mila. Live internet search ke liye upar free Gemini API key connect karein ya niche Google Search button dabayein.';
-                toolsGrid.appendChild(empty);
-            } else {
-                tools.forEach(tool => {
-                    const card = document.createElement('article');
-                    card.className = 'tool-card';
-
-                    const top = document.createElement('div');
-                    top.className = 'card-top';
-
-                    const titleWrap = document.createElement('div');
-                    const nameEl = document.createElement('div');
-                    nameEl.className = 'tool-name';
-                    nameEl.textContent = tool.name || 'AI Tool';
-
-                    const catEl = document.createElement('div');
-                    catEl.className = 'tool-cat';
-                    catEl.textContent = tool.categoryLabel || 'AI Tool';
-
-                    titleWrap.appendChild(nameEl);
-                    titleWrap.appendChild(catEl);
-
-                    const priceEl = document.createElement('span');
-                    const pText = (tool.pricing || 'Freemium').trim();
-                    const pLower = pText.toLowerCase();
-                    let pClass = 'price-freemium';
-                    if (pLower === 'free') pClass = 'price-free';
-                    else if (pLower.includes('paid')) pClass = 'price-paid';
-                    priceEl.className = `price-tag ${pClass}`;
-                    priceEl.textContent = pText;
-
-                    top.appendChild(titleWrap);
-                    top.appendChild(priceEl);
-                    card.appendChild(top);
-
-                    const whatWrap = document.createElement('div');
-                    const whatLbl = document.createElement('div');
-                    whatLbl.className = 'section-label';
-                    whatLbl.textContent = 'Yeh Kya Hai?';
-                    const whatTxt = document.createElement('p');
-                    whatTxt.className = 'tool-desc';
-                    whatTxt.textContent = tool.whatIsIt || '';
-                    whatWrap.appendChild(whatLbl);
-                    whatWrap.appendChild(whatTxt);
-                    card.appendChild(whatWrap);
-
-                    const canWrap = document.createElement('div');
-                    const canLbl = document.createElement('div');
-                    canLbl.className = 'section-label';
-                    canLbl.textContent = 'Yeh Kya Kar Sakta Hai?';
-                    const ul = document.createElement('ul');
-                    ul.className = 'tool-features';
-
-                    const features = Array.isArray(tool.canDo) ? tool.canDo : [String(tool.canDo || '')];
-                    features.filter(Boolean).forEach(feat => {
-                        const li = document.createElement('li');
-                        li.textContent = feat;
-                        ul.appendChild(li);
-                    });
-
-                    canWrap.appendChild(canLbl);
-                    canWrap.appendChild(ul);
-                    card.appendChild(canWrap);
-
-                    const actions = document.createElement('div');
-                    actions.className = 'card-actions';
-
-                    const visitA = document.createElement('a');
-                    visitA.className = 'visit-btn';
-                    visitA.href = safeUrl(tool.url, tool.name);
-                    visitA.target = '_blank';
-                    visitA.rel = 'noopener noreferrer';
-                    visitA.textContent = 'Official Link Kholein ↗';
-
-                    const googleA = document.createElement('a');
-                    googleA.className = 'google-btn';
-                    googleA.href = `https://www.google.com/search?q=${encodeURIComponent(tool.name + ' AI tool')}`;
-                    googleA.target = '_blank';
-                    googleA.rel = 'noopener noreferrer';
-                    googleA.textContent = 'Google ↗';
-
-                    actions.appendChild(visitA);
-                    actions.appendChild(googleA);
-                    card.appendChild(actions);
-
-                    toolsGrid.appendChild(card);
+            const oldWeights = new Map();
+            if (keepWeights) {
+                connections.forEach(c => {
+                    oldWeights.set(`${c.from.layer}:${c.from.index}->${c.to.layer}:${c.to.index}`, c.weight);
                 });
             }
 
-            if (queryForGoogle) {
-                extraSearch.style.display = 'flex';
-                extraText.textContent = `"${queryForGoogle}" ke liye Google par aur bhi AI tools dekhne hain?`;
-                extraGoogleLink.href = `https://www.google.com/search?q=${encodeURIComponent('best AI tools for ' + queryForGoogle)}`;
-            } else {
-                extraSearch.style.display = 'none';
-            }
-        }
+            const counts = [clean.length, 8, 8, 12, 8, outputLabels.length];
+            const leftPad = Math.min(118, width * 0.14);
+            const rightPad = Math.min(165, width * 0.2);
+            const usableW = Math.max(260, width - leftPad - rightPad);
+            const stepX = usableW / (counts.length - 1);
 
-        function localSearch(query) {
-            const q = query.toLowerCase().trim();
-            const words = q.split(/\s+/).filter(w => w.length > 1);
+            layers = counts.map((count, lIdx) => {
+                const nodes = [];
+                const yPad = lIdx === 3 ? 32 : 44;
+                const availH = Math.max(120, height - yPad * 2);
+                const stepY = count > 1 ? availH / (count - 1) : 0;
 
-            return aiToolsDB
-                .map(tool => {
-                    let score = 0;
-                    const haystack = `${tool.name} ${tool.categoryLabel} ${tool.whatIsIt} ${tool.canDo.join(' ')} ${tool.keywords.join(' ')}`.toLowerCase();
-                    if (haystack.includes(q)) score += 6;
-                    words.forEach(w => {
-                        if (tool.keywords.some(k => k.includes(w) || w.includes(k))) score += 4;
-                        if (tool.name.toLowerCase().includes(w)) score += 5;
-                        if (haystack.includes(w)) score += 2;
+                for (let i = 0; i < count; i++) {
+                    let label = '';
+                    let tokId = null;
+                    if (lIdx === 0) {
+                        const t = clean[i];
+                        label = t.length > 10 ? t.slice(0, 9) + '…' : t;
+                        tokId = tokenToId(t);
+                    } else if (lIdx === 5) {
+                        label = outputLabels[i];
+                    }
+
+                    const prevNode = keepWeights && layers[lIdx] && layers[lIdx][i];
+                    nodes.push({
+                        id: `L${lIdx}_N${i}`,
+                        layer: lIdx,
+                        index: i,
+                        x: leftPad + lIdx * stepX,
+                        y: count === 1 ? height / 2 : yPad + i * stepY,
+                        radius: lIdx === 3 ? 11 : (lIdx === 0 || lIdx === 5 ? 15 : 12.5),
+                        label,
+                        tokId,
+                        z: 0,
+                        activation: 0.15,
+                        displayAct: 0.15,
+                        bias: prevNode ? prevNode.bias : (Math.random() * 0.6 - 0.3),
+                        grad: 0,
+                        prob: 0.2
                     });
-                    return { tool, score };
-                })
-                .filter(item => item.score > 0)
-                .sort((a, b) => b.score - a.score)
-                .map(item => item.tool);
+                }
+                return nodes;
+            });
+
+            connections = [];
+            for (let l = 0; l < layers.length - 1; l++) {
+                const scale = Math.sqrt(2 / layers[l].length);
+                for (const from of layers[l]) {
+                    for (const to of layers[l + 1]) {
+                        const key = `${from.layer}:${from.index}->${to.layer}:${to.index}`;
+                        const w = oldWeights.has(key) ? oldWeights.get(key) : (Math.random() * 2 - 1) * scale;
+                        connections.push({ from, to, weight: w, glow: 0, backGlow: 0 });
+                    }
+                }
+            }
+
+            skipConnections = [];
+            for (let i = 0; i < Math.min(layers[1].length, layers[2].length); i += 2) {
+                skipConnections.push({ from: layers[1][i], to: layers[2][i], arch: -34, glow: 0 });
+            }
+            for (let i = 1; i < Math.min(layers[2].length, layers[4].length); i += 2) {
+                skipConnections.push({ from: layers[2][i], to: layers[4][i], arch: 42, glow: 0 });
+            }
+
+            const totalNeurons = layers.reduce((acc, l) => acc + l.length, 0);
+            if ($('neuronCount')) $('neuronCount').textContent = totalNeurons;
+            if ($('synapseCount')) $('synapseCount').textContent = connections.length + skipConnections.length;
+
+            computeRealForwardPass(activeOutputIndex);
         }
 
-        function extractJsonArray(rawText) {
-            // 1. Check custom markers first
-            const markerMatch = rawText.match(/<<<JSON>>>([\s\S]*?)<<<END_JSON>>>/);
-            const candidateStr = markerMatch ? markerMatch[1].trim() : rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
+        function computeAttentionMatrices() {
+            const dim = 8;
+            tokenVectors = currentTokens.map((tok, pos) => {
+                const vec = [];
+                for (let d = 0; d < dim; d++) {
+                    const base = hashStr(tok.toLowerCase(), d * 13 + 7) * 2 - 1;
+                    const pe = d % 2 === 0
+                        ? Math.sin(pos / Math.pow(100, d / dim))
+                        : Math.cos(pos / Math.pow(100, (d - 1) / dim));
+                    vec.push(base * 0.75 + pe * 0.25);
+                }
+                return vec;
+            });
 
-            try {
-                const parsed = JSON.parse(candidateStr);
-                if (Array.isArray(parsed)) return parsed;
-            } catch (e) {}
+            const temp = Number($('tempSlider')?.value || 0.8);
+            attentionHeads = [0, 1, 2, 3].map(headIdx => {
+                const n = currentTokens.length;
+                const matrix = [];
+                for (let i = 0; i < n; i++) {
+                    const rowScores = [];
+                    for (let j = 0; j < n; j++) {
+                        let dot = 0;
+                        for (let d = 0; d < dim; d++) {
+                            dot += tokenVectors[i][(d + headIdx) % dim] * tokenVectors[j][(d + headIdx * 2) % dim];
+                        }
+                        if (headIdx === 0 && Math.abs(i - j) === 1) dot += 0.9;
+                        if (headIdx === 1 && currentTokens[i].length > 4 && currentTokens[j].length > 4) dot += 0.6;
+                        if (headIdx === 2 && j === 0) dot += 0.5;
+                        if (headIdx === 3) dot += (1 - Math.abs(i - j) / n) * 1.1;
+                        rowScores.push(dot / Math.sqrt(dim));
+                    }
+                    matrix.push(softmax(rowScores, temp));
+                }
+                return matrix;
+            });
 
-            // 2. Fallback: find JSON array of objects
-            const arrayMatch = candidateStr.match(/\[\s*\{[\s\S]*\}\s*\]/);
-            if (arrayMatch) {
+            renderAttentionHeatmap();
+        }
+
+        function renderAttentionHeatmap() {
+            const wrap = $('heatmapWrap');
+            const mat = attentionHeads[activeHead];
+            if (!wrap || !mat) return;
+
+            let html = '<table class="heatmap-table"><thead><tr><th>Q \\ K</th>';
+            currentTokens.forEach(t => {
+                const safe = t.replace(/</g, '&lt;').slice(0, 9);
+                html += `<th title="${safe}">${safe}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+
+            mat.forEach((row, i) => {
+                const safeRow = currentTokens[i].replace(/</g, '&lt;').slice(0, 9);
+                html += `<tr><th>${safeRow}</th>`;
+                row.forEach((score, j) => {
+                    const alpha = Math.min(0.95, 0.12 + score * 1.35);
+                    html += `<td style="background:rgba(155,114,203,${alpha.toFixed(2)})" title="${currentTokens[i]} → ${currentTokens[j]}: ${(score * 100).toFixed(1)}%">${score.toFixed(2)}</td>`;
+                });
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+            wrap.innerHTML = html;
+        }
+
+        function selectHead(idx, btn) {
+            activeHead = idx;
+            document.querySelectorAll('.head-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderAttentionHeatmap();
+            addLog('ATTN', `Switched to Attention Head H${idx + 1}.`);
+        }
+
+        function computeRealForwardPass(hintOutputIdx = -1) {
+            if (!layers.length) return { probs: [0.2, 0.2, 0.2, 0.2, 0.2], loss: 0.6, targetIdx: 0 };
+            const fnName = $('actSelect')?.value || 'gelu';
+            const temp = Number($('tempSlider')?.value || 0.8);
+            const useSkips = $('showSkips')?.checked ?? true;
+
+            computeAttentionMatrices();
+
+            layers[0].forEach((n, i) => {
+                const isPad = currentTokens[i] === '<PAD>';
+                n.z = isPad ? 0.05 : 0.65 + hashStr(currentTokens[i], 3) * 0.35;
+                n.activation = n.z;
+            });
+
+            for (let l = 1; l <= 4; l++) {
+                layers[l].forEach(node => {
+                    let sum = node.bias;
+                    const incoming = connections.filter(c => c.to === node);
+                    incoming.forEach(c => { sum += c.from.activation * c.weight; });
+
+                    const skip = skipConnections.find(s => s.to === node);
+                    if (skip && useSkips) sum += skip.from.activation * 0.35;
+
+                    node.z = sum / Math.sqrt(Math.max(1, incoming.length * 0.45));
+                    node.activation = Math.max(-1, Math.min(1.5, activate(node.z, fnName)));
+                });
+            }
+
+            const logits = layers[5].map((node, idx) => {
+                let sum = node.bias;
+                connections.filter(c => c.to === node).forEach(c => { sum += c.from.activation * c.weight; });
+                if (hintOutputIdx === idx) sum += 1.45;
+                node.z = sum;
+                return sum;
+            });
+
+            const probs = softmax(logits, temp);
+            layers[5].forEach((node, idx) => {
+                node.prob = probs[idx];
+                node.activation = probs[idx];
+            });
+
+            const targetIdx = hintOutputIdx >= 0 ? hintOutputIdx : probs.indexOf(Math.max(...probs));
+            const loss = -Math.log(Math.max(0.001, probs[targetIdx]));
+            if ($('lossMetric')) $('lossMetric').textContent = loss.toFixed(4);
+
+            updateInspectorUI();
+            drawLossChart();
+            return { probs, loss, targetIdx };
+        }
+
+        function recomputeMathOnly() {
+            computeRealForwardPass(activeOutputIndex);
+            addLog('MATH', `Recomputed forward pass | ${($('actSelect')?.value || 'gelu').toUpperCase()} | T=${$('tempSlider')?.value}`);
+        }
+
+        function randomizeWeights() {
+            trainStep = 0;
+            lossHistory = [0.92, 0.85, 0.76];
+            if ($('epochLabel')) $('epochLabel').textContent = 'Step 0';
+            buildNetwork(currentTokens, false);
+            addLog('INIT', 'All synaptic weights & biases re-initialized.');
+        }
+
+        function wait(ms) {
+            return new Promise(r => setTimeout(r, ms));
+        }
+
+        function setPhase(text, mode = '') {
+            const pill = $('phasePill');
+            if (!pill) return;
+            pill.textContent = text;
+            pill.className = 'phase-pill' + (mode ? ` ${mode}` : '');
+        }
+
+        async function runBackpropStep() {
+            if (isRunning || !layers.length) return;
+            isRunning = true;
+            if ($('backpropBtn')) $('backpropBtn').disabled = true;
+            if ($('askBtn')) $('askBtn').disabled = true;
+            setPhase('Backprop: Computing ∂L/∂W Gradients...', 'backprop');
+
+            const fnName = $('actSelect')?.value || 'gelu';
+            const lr = Number($('lrSlider')?.value || 0.18);
+            const spd = Number($('speedSlider')?.value || 1.0);
+            const targetIdx = activeOutputIndex >= 0 ? activeOutputIndex : 0;
+
+            layers[5].forEach((node, idx) => {
+                node.grad = node.prob - (idx === targetIdx ? 1.0 : 0.0);
+            });
+
+            for (let l = 4; l >= 1; l--) {
+                const layerConns = connections.filter(c => c.from.layer === l);
+                layers[l].forEach(node => {
+                    let errSum = 0;
+                    layerConns.filter(c => c.from === node).forEach(c => { errSum += c.to.grad * c.weight; });
+                    node.grad = errSum * activateDeriv(node.z, fnName);
+                });
+
+                layerConns.forEach(c => {
+                    if (Math.random() < 0.55) {
+                        pulses.push({
+                            conn: c,
+                            progress: 1,
+                            dir: -1,
+                            speed: (0.022 + Math.random() * 0.014) * spd,
+                            color: '#f97316',
+                            strength: Math.min(1, Math.abs(c.to.grad) + 0.35)
+                        });
+                    }
+                });
+                await wait(340 / spd);
+            }
+
+            let maxDelta = 0;
+            connections.forEach(c => {
+                const delta = lr * c.to.grad * c.from.activation;
+                c.weight = Math.max(-2.5, Math.min(2.5, c.weight - delta));
+                maxDelta = Math.max(maxDelta, Math.abs(delta));
+            });
+
+            for (let l = 1; l <= 5; l++) {
+                layers[l].forEach(n => {
+                    n.bias = Math.max(-1.5, Math.min(1.5, n.bias - lr * n.grad * 0.5));
+                });
+            }
+
+            trainStep++;
+            const { loss } = computeRealForwardPass(targetIdx);
+            lossHistory.push(loss);
+            if (lossHistory.length > 24) lossHistory.shift();
+            if ($('epochLabel')) $('epochLabel').textContent = `Step ${trainStep}`;
+            drawLossChart();
+
+            addLog('BACKPROP', `Step #${trainStep} | η=${lr} | Max Δw=${maxDelta.toFixed(4)} | Loss=${loss.toFixed(4)}`, 'bp');
+            setPhase('Backprop Complete • Weights Updated', '');
+            isRunning = false;
+            if ($('backpropBtn')) $('backpropBtn').disabled = false;
+            if ($('askBtn')) $('askBtn').disabled = false;
+        }
+
+        function drawLossChart() {
+            if (!lossCanvas || !lctx) return;
+            const rect = lossCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const w = rect.width > 40 ? rect.width : 280;
+            const h = rect.height > 30 ? rect.height : 92;
+            lossCanvas.width = Math.floor(w * dpr);
+            lossCanvas.height = Math.floor(h * dpr);
+            lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            lctx.clearRect(0, 0, w, h);
+            lctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            lctx.lineWidth = 1;
+            for (let y = 18; y < h; y += 22) {
+                lctx.beginPath();
+                lctx.moveTo(0, y);
+                lctx.lineTo(w, y);
+                lctx.stroke();
+            }
+
+            if (lossHistory.length < 2) return;
+            const maxL = Math.max(1.0, ...lossHistory);
+            const minL = Math.min(0, ...lossHistory);
+            const pad = 12;
+
+            lctx.beginPath();
+            lossHistory.forEach((val, idx) => {
+                const x = pad + (idx / (lossHistory.length - 1)) * (w - pad * 2);
+                const norm = (val - minL) / (maxL - minL || 1);
+                const y = h - pad - norm * (h - pad * 2);
+                if (idx === 0) lctx.moveTo(x, y);
+                else lctx.lineTo(x, y);
+            });
+            lctx.strokeStyle = '#fb923c';
+            lctx.lineWidth = 2.2;
+            lctx.stroke();
+
+            const lastNorm = (lossHistory[lossHistory.length - 1] - minL) / (maxL - minL || 1);
+            lctx.beginPath();
+            lctx.arc(w - pad, h - pad - lastNorm * (h - pad * 2), 4, 0, Math.PI * 2);
+            lctx.fillStyle = '#ffffff';
+            lctx.fill();
+        }
+
+        function updateInspectorUI() {
+            const node = selectedNode;
+            const listEl = $('weightsList');
+            if (!listEl) return;
+
+            if (!node) {
+                $('inspNode').textContent = 'Click a Neuron';
+                $('inspLayer').textContent = '—';
+                $('inspZ').textContent = '0.000';
+                $('inspA').textContent = '0.000';
+                $('inspB').textContent = '0.000';
+                $('inspGrad').textContent = '0.000';
+                $('inspFormula').innerHTML = `a = ${($('actSelect')?.value || 'gelu').toUpperCase()}(Σ wᵢ · xᵢ + b)<br>Kisi bhi neuron par click karke uska live math inspect karein.`;
+                listEl.innerHTML = '<div style="font-size: 11.5px; color: #64748b;">Abhi koi neuron selected nahi hai.</div>';
+                return;
+            }
+
+            $('inspNode').textContent = node.label ? `${node.id} (${node.label})` : node.id;
+            $('inspLayer').textContent = layerNames[node.layer];
+            $('inspZ').textContent = node.z.toFixed(4);
+            $('inspA').textContent = node.layer === 5 ? `${(node.prob * 100).toFixed(1)}%` : node.activation.toFixed(4);
+            $('inspB').textContent = node.bias.toFixed(4);
+            $('inspGrad').textContent = node.grad.toFixed(4);
+
+            if (node.layer === 0) {
+                $('inspFormula').innerHTML = `Token: "${node.label}"<br>Token ID: #${node.tokId} | Embed Dim: 8D`;
+                listEl.innerHTML = '<div style="font-size: 11.5px; color: #8ab4f8;">Input Token Node — signal aage Embedding layer ko bhejta hai.</div>';
+                return;
+            }
+
+            const fn = node.layer === 5 ? 'SOFTMAX' : ($('actSelect')?.value || 'gelu').toUpperCase();
+            $('inspFormula').innerHTML = `${node.id} = ${fn}(${node.z.toFixed(3)}) = ${node.activation.toFixed(3)}<br>Bias b = ${node.bias.toFixed(3)} | ∂L/∂z = ${node.grad.toFixed(3)}`;
+
+            const incoming = connections
+                .filter(c => c.to === node)
+                .sort((a, b) => Math.abs(b.weight * b.from.activation) - Math.abs(a.weight * a.from.activation))
+                .slice(0, 6);
+
+            listEl.innerHTML = '';
+            incoming.forEach(c => {
+                const isPos = c.weight >= 0;
+                const row = document.createElement('div');
+                row.className = `weight-row ${isPos ? '' : 'neg'}`;
+                row.innerHTML = `<span>${c.from.id} → ${node.id}</span><span class="weight-val ${isPos ? 'pos' : 'neg'}">w=${c.weight.toFixed(2)} (${(c.weight * c.from.activation).toFixed(3)})</span>`;
+                listEl.appendChild(row);
+            });
+        }
+
+        function clearSelection() {
+            selectedNode = null;
+            updateInspectorUI();
+        }
+
+        function getMouseNode(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const mx = evt.clientX - rect.left;
+            const my = evt.clientY - rect.top;
+            for (const layer of layers) {
+                for (const n of layer) {
+                    const dx = mx - n.x;
+                    const dy = my - n.y;
+                    if (dx * dx + dy * dy <= (n.radius + 7) * (n.radius + 7)) return n;
+                }
+            }
+            return null;
+        }
+
+        function fireLayerWave(fromLayerIdx, highlightTarget = -1) {
+            const spd = Number($('speedSlider')?.value || 1.0);
+            connections
+                .filter(c => c.from.layer === fromLayerIdx)
+                .forEach(c => {
+                    let prob = 0.25 + Math.min(0.65, Math.abs(c.weight) * 0.55);
+                    if (fromLayerIdx === 4 && highlightTarget >= 0) {
+                        prob = c.to.index === highlightTarget ? 0.95 : 0.15;
+                    }
+                    if (Math.random() < prob) {
+                        pulses.push({
+                            conn: c,
+                            progress: 0,
+                            dir: 1,
+                            speed: (0.018 + Math.random() * 0.016) * spd,
+                            color: c.weight >= 0 ? layerColors[fromLayerIdx + 1] : '#f43f5e',
+                            strength: Math.min(1, 0.35 + Math.abs(c.weight) * 0.5)
+                        });
+                    }
+                });
+
+            skipConnections
+                .filter(s => s.from.layer === fromLayerIdx)
+                .forEach(s => { s.glow = 1.0; });
+        }
+
+        function tryMath(text) {
+            const cleaned = text.toLowerCase().replace(/calculate|solve|kitna|hoga|=|\?/g, '').replace(/x/g, '*').trim();
+            if (/^[0-9+\-*/().%\s]+$/.test(cleaned) && /[+\-*/%]/.test(cleaned)) {
                 try {
-                    const parsed = JSON.parse(arrayMatch[0]);
-                    if (Array.isArray(parsed)) return parsed;
+                    const res = Function(`"use strict"; return (${cleaned})`)();
+                    if (typeof res === 'number' && isFinite(res)) return `${cleaned} = ${Number(res.toFixed(6))}`;
                 } catch (e) {}
             }
             return null;
         }
 
-        // Real Live Google Search Grounding via Gemini API
-        async function liveInternetSearch(taskQuery) {
+        function detectRouteHint(q) {
+            const l = q.toLowerCase();
+            if (tryMath(q)) return 1;
+            if (/\b(code|html|css|js|python|bug|function|algorithm)\b/.test(l)) return 3;
+            if (/\b(story|kahani|poem|shayari|joke|creative|hi|hello|namaste)\b/.test(l)) return 4;
+            if (!savedApiKey) return 2;
+            return 0;
+        }
+
+        async function askRealGemini(question) {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(savedApiKey)}`;
-            const prompt = `Google Search ka use karke live internet se is kaam ke liye sabse best aur working 4 se 6 AI tools dhundo: "${taskQuery}".
-
-Har tool ka real, working official website link (https://...) do.
-Apna answer strictly <<<JSON>>> aur <<<END_JSON>>> ke beech valid JSON array format mein do:
-<<<JSON>>>
-[
-  {
-    "name": "Tool ka exact naam",
-    "categoryLabel": "Short category",
-    "pricing": "Free" ya "Freemium" ya "Paid",
-    "whatIsIt": "1-2 simple Hinglish (Roman Hindi) sentences mein batao ki yeh tool kya hai",
-    "canDo": [
-      "Point 1: yeh is kaam mein kya kar sakta hai (Hinglish mein)",
-      "Point 2: ek aur key capability (Hinglish mein)",
-      "Point 3: ek aur khaas feature (Hinglish mein)"
-    ],
-    "url": "https://official-website.com"
-  }
-]
-<<<END_JSON>>>`;
-
-            // Step 1: Try with Live Google Search Grounding enabled
-            let usedLiveGoogle = true;
-            let res = await fetch(url, {
+            const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    contents: [{ parts: [{ text: prompt }] }],
-                    tools: [{ google_search: {} }]
+                    contents: [{
+                        parts: [{
+                            text: `User ke sawaal ka usi ki bhasha (Hinglish/Hindi/English) mein clear, detailed aur seedha jawab dein:\n\n${question}`
+                        }]
+                    }],
+                    generationConfig: { temperature: Number($('tempSlider')?.value || 0.8) }
                 })
             });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data?.error?.message || 'Gemini API request fail ho gayi');
+            return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Khali response mila.';
+        }
 
-            let data = await res.json();
-
-            // Agar kisi wajah se google_search tool support na ho, toh normal Gemini par fallback karein
-            if (!res.ok && res.status === 400) {
-                usedLiveGoogle = false;
-                res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }]
-                    })
-                });
-                data = await res.json();
+        async function computeAnswer(question, routeHint) {
+            const mathAns = tryMath(question);
+            if (mathAns) {
+                return { outputIndex: 1, route: 'Math Engine Route', answer: `Deterministic Arithmetic Output:\n${mathAns}` };
             }
 
-            if (!res.ok) {
-                throw new Error(data?.error?.message || 'API request fail ho gayi');
+            if (savedApiKey) {
+                try {
+                    const aiReply = await askRealGemini(question);
+                    return {
+                        outputIndex: routeHint === 3 || routeHint === 4 ? routeHint : 0,
+                        route: `Gemini 3.5 Flash-Lite (T=${$('tempSlider')?.value})`,
+                        answer: aiReply
+                    };
+                } catch (err) {
+                    return { outputIndex: 0, route: 'API Error', answer: `API Error: ${err.message}` };
+                }
             }
 
-            const candidate = data?.candidates?.[0];
-            const rawText = (candidate?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+            if (/^(hi|hello|hey|namaste|hii)\b/i.test(question.trim())) {
+                return {
+                    outputIndex: 4,
+                    route: 'Creative Chat (Demo Mode)',
+                    answer: 'Namaste! Deep 6-Layer Neural Network live chal raha hai. Kisi bhi neuron par click karke uska math dekhein, Backprop Step try karein, ya upar Gemini API key connect karke kuch bhi puchein!'
+                };
+            }
 
-            // Live Google Search se aaye verified URLs nikalna
-            const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-            const webSources = chunks
-                .filter(c => c?.web?.uri)
-                .map(c => ({ title: c.web.title || 'Verified Website', uri: c.web.uri }));
-            const searchQueries = candidate?.groundingMetadata?.webSearchQueries || [];
+            const cleanQ = question
+                .replace(/[?!.,]/g, ' ')
+                .replace(/\b(kya hai|kya hota hai|kaise kaam karta hai|kaun hai|batao|samjhao|what is|how does)\b/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim() || question;
 
-            const parsedTools = extractJsonArray(rawText);
+            try {
+                const sRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&utf8=&format=json&origin=*&srlimit=1`);
+                const sData = await sRes.json();
+                if (sData?.query?.search?.length > 0) {
+                    const title = sData.query.search[0].title;
+                    const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
+                    const sumData = await sumRes.json();
+                    if (sumData?.extract) {
+                        return {
+                            outputIndex: 2,
+                            route: 'Web Search Fallback (Demo Mode)',
+                            answer: `${sumData.title}:\n${sumData.extract}\n\n(Full AI responses ke liye upar apni free Gemini API key connect karein.)`
+                        };
+                    }
+                }
+            } catch (e) {}
 
             return {
-                tools: parsedTools,
-                rawText,
-                webSources,
-                searchQueries,
-                usedLiveGoogle
+                outputIndex: 4,
+                route: 'Demo Mode',
+                answer: `Network ne "${question}" par 6-layer mathematical forward pass complete kar liya hai. Har sawaal ke real AI jawab ke liye upar apni Gemini API key connect karein.`
             };
         }
 
-        async function findTools() {
-            const query = taskInput.value.trim();
-            if (!query) {
-                renderTools(aiToolsDB, 'Popular AI Tools', `${aiToolsDB.length} tools dikh rahe hain`);
-                return;
-            }
-
-            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-
-            if (savedApiKey) {
-                findBtn.disabled = true;
-                toolsGrid.innerHTML = '';
-                sourcesPanel.classList.remove('show');
-                extraSearch.style.display = 'none';
-                loaderText.textContent = `Google par "${query}" ke liye live AI tools aur links search ho rahe hain...`;
-                loader.classList.add('show');
-
-                try {
-                    const res = await liveInternetSearch(query);
-                    loader.classList.remove('show');
-
-                    if (res.tools && res.tools.length > 0) {
-                        const modeLabel = res.usedLiveGoogle
-                            ? `🌐 Live Google Search • ${res.tools.length} tools mile`
-                            : `✦ Gemini AI • ${res.tools.length} tools mile`;
-                        renderTools(
-                            res.tools,
-                            `"${query}" ke liye Best AI Tools`,
-                            modeLabel,
-                            query,
-                            res.webSources,
-                            res.searchQueries
-                        );
-                    } else {
-                        // Agar JSON parse na ho paye, tab bhi live internet answer + links dikhayein
-                        resultHeading.textContent = `"${query}" ke liye Live Internet Results`;
-                        resultMeta.textContent = '🌐 Live Search Result';
-                        const card = document.createElement('div');
-                        card.className = 'fallback-answer-card';
-                        card.textContent = res.rawText || 'Koi result nahi mila.';
-                        toolsGrid.appendChild(card);
-                        renderVerifiedSources(res.webSources, res.searchQueries);
-                        extraSearch.style.display = 'flex';
-                        extraGoogleLink.href = `https://www.google.com/search?q=${encodeURIComponent('best AI tools for ' + query)}`;
+        function streamAnswer(text) {
+            return new Promise(resolve => {
+                const el = $('answerText');
+                const words = text.split(' ');
+                let i = 0;
+                el.innerHTML = '<span class="cursor"></span>';
+                const timer = setInterval(() => {
+                    if (i >= words.length) {
+                        clearInterval(timer);
+                        el.textContent = text;
+                        resolve();
+                        return;
                     }
-                } catch (err) {
-                    loader.classList.remove('show');
-                    const fallback = localSearch(query);
-                    renderTools(
-                        fallback,
-                        `"${query}" ke liye Results (Local Fallback)`,
-                        `API Error: ${err.message}`,
-                        query
-                    );
-                } finally {
-                    findBtn.disabled = false;
+                    const current = words.slice(0, i + 1).join(' ').replace(/</g, '&lt;');
+                    el.innerHTML = `${current} <span class="cursor"></span>`;
+                    i++;
+                }, 28);
+            });
+        }
+
+        async function runNetwork() {
+            const q = ($('questionInput')?.value || '').trim();
+            if (!q || isRunning) return;
+
+            isRunning = true;
+            $('askBtn').disabled = true;
+            $('backpropBtn').disabled = true;
+            pulses = [];
+            $('routeTag').textContent = 'Running 6-Layer Forward Pass...';
+            $('answerText').textContent = 'Tokens embed ho rahe hain aur Attention layers calculate kar rahi hain...';
+
+            const spd = Number($('speedSlider')?.value || 1.0);
+            const tokens = q.split(/\s+/).filter(Boolean);
+            const routeHint = detectRouteHint(q);
+            activeOutputIndex = routeHint;
+
+            buildNetwork(tokens, true);
+            const answerPromise = computeAnswer(q, routeHint);
+
+            setPhase('1/5: Tokenization & Positional Encoding', 'active');
+            addLog('TOKEN', `Parsed ${currentTokens.length} tokens → IDs: [${layers[0].map(n => n.tokId).join(', ')}]`);
+            fireLayerWave(0);
+            await wait(500 / spd);
+
+            setPhase('2/5: Multi-Head Self-Attention (Q·Kᵀ/√d)', 'active');
+            addLog('ATTN', `Computed 4 Attention Heads (${currentTokens.length}×${currentTokens.length}) | T=${$('tempSlider').value}`);
+            fireLayerWave(1);
+            await wait(560 / spd);
+
+            setPhase(`3/5: Feed-Forward 12D (${$('actSelect').value.toUpperCase()})`, 'active');
+            addLog('FFN-1', `12D hidden activation via ${$('actSelect').value.toUpperCase()}.`);
+            fireLayerWave(2);
+            await wait(560 / spd);
+
+            setPhase('4/5: Deep Reasoning + Residual Add & Norm', 'active');
+            addLog('NORM', 'Applied Residual Skip Connections & LayerNorm.');
+            fireLayerWave(3);
+            const result = await answerPromise;
+            activeOutputIndex = result.outputIndex;
+            const { probs, loss } = computeRealForwardPass(activeOutputIndex);
+            await wait(500 / spd);
+
+            setPhase('5/5: Softmax Logits & Token Decoding', 'active');
+            fireLayerWave(4, result.outputIndex);
+            addLog('SOFTMAX', `Winner: ${outputLabels[result.outputIndex]} (${(probs[result.outputIndex] * 100).toFixed(1)}%) | Loss=${loss.toFixed(4)}`, 'ok');
+            await wait(500 / spd);
+
+            $('routeTag').textContent = result.route;
+            await streamAnswer(result.answer);
+
+            setPhase('Done • Click neurons ya Backprop try karein', '');
+            isRunning = false;
+            $('askBtn').disabled = false;
+            $('backpropBtn').disabled = false;
+        }
+
+        function trySample(text) {
+            $('questionInput').value = text;
+            runNetwork();
+        }
+
+        function draw() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+
+            const focusNode = selectedNode || hoveredNode;
+            const showSkips = $('showSkips')?.checked ?? true;
+            const showAttn = $('showAttnArcs')?.checked ?? true;
+
+            if (showSkips) {
+                skipConnections.forEach(s => {
+                    s.glow *= 0.96;
+                    const midX = (s.from.x + s.to.x) / 2;
+                    const midY = (s.from.y + s.to.y) / 2 + s.arch;
+                    ctx.beginPath();
+                    ctx.moveTo(s.from.x, s.from.y);
+                    ctx.quadraticCurveTo(midX, midY, s.to.x, s.to.y);
+                    ctx.setLineDash([5, 5]);
+                    ctx.strokeStyle = `rgba(168, 85, 247, ${0.22 + s.glow * 0.65})`;
+                    ctx.lineWidth = 1.3 + s.glow * 1.6;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                });
+            }
+
+            if (showAttn && layers[2] && attentionHeads[activeHead]) {
+                const mat = attentionHeads[activeHead];
+                const attnLayer = layers[2];
+                for (let i = 0; i < Math.min(mat.length, attnLayer.length); i++) {
+                    for (let j = i + 1; j < Math.min(mat.length, attnLayer.length); j++) {
+                        const strength = (mat[i][j] + mat[j][i]) / 2;
+                        if (strength > 0.19) {
+                            const n1 = attnLayer[i], n2 = attnLayer[j];
+                            ctx.beginPath();
+                            ctx.moveTo(n1.x, n1.y);
+                            ctx.quadraticCurveTo(n1.x - 26 - strength * 35, (n1.y + n2.y) / 2, n2.x, n2.y);
+                            ctx.strokeStyle = `rgba(129, 140, 248, ${Math.min(0.8, strength * 1.1)})`;
+                            ctx.lineWidth = 1 + strength * 2.2;
+                            ctx.stroke();
+                        }
+                    }
                 }
-                return;
             }
 
-            // Bina API Key ke Instant Local Search
-            const matches = localSearch(query);
-            renderTools(
-                matches,
-                `"${query}" ke liye AI Tools`,
-                `${matches.length} tools mile (Live Google Search ke liye upar API Key dalein)`,
-                query
-            );
-        }
+            for (const c of connections) {
+                c.glow *= 0.93;
+                c.backGlow *= 0.93;
+                const isConnected = focusNode && (c.from === focusNode || c.to === focusNode);
+                const dim = focusNode ? (isConnected ? 1.0 : 0.12) : 1.0;
+                const absW = Math.min(1.5, Math.abs(c.weight));
+                const alpha = (0.07 + absW * 0.14 + c.glow * 0.65 + c.backGlow * 0.75) * dim;
 
-        function filterByCategory(cat, btnEl) {
-            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-            if (btnEl) btnEl.classList.add('active');
-            taskInput.value = '';
-            sourcesPanel.classList.remove('show');
+                ctx.beginPath();
+                ctx.moveTo(c.from.x, c.from.y);
+                ctx.lineTo(c.to.x, c.to.y);
+                if (c.backGlow > 0.1) ctx.strokeStyle = `rgba(249, 115, 22, ${Math.min(1, alpha)})`;
+                else if (c.weight >= 0) ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(1, alpha)})`;
+                else ctx.strokeStyle = `rgba(244, 63, 94, ${Math.min(1, alpha)})`;
 
-            if (cat === 'all') {
-                renderTools(aiToolsDB, 'All Popular AI Tools', `${aiToolsDB.length} verified tools`);
-                return;
+                ctx.lineWidth = (0.5 + absW * 0.9 + c.glow * 1.8 + c.backGlow * 2) * (isConnected ? 1.45 : 1);
+                ctx.stroke();
             }
 
-            const filtered = aiToolsDB.filter(t => t.category === cat);
-            renderTools(filtered, `${btnEl.textContent} AI Tools`, `${filtered.length} tools available`);
+            for (let i = pulses.length - 1; i >= 0; i--) {
+                const p = pulses[i];
+                p.progress += p.speed * p.dir;
+                if (p.dir === 1) p.conn.glow = Math.max(p.conn.glow, p.strength);
+                else p.conn.backGlow = Math.max(p.conn.backGlow, p.strength);
+
+                const t = Math.max(0, Math.min(1, p.progress));
+                const x = p.conn.from.x + (p.conn.to.x - p.conn.from.x) * t;
+                const y = p.conn.from.y + (p.conn.to.y - p.conn.from.y) * t;
+
+                ctx.beginPath();
+                ctx.arc(x, y, 2.7 + p.strength * 2.1, 0, Math.PI * 2);
+                ctx.fillStyle = p.dir === -1 ? '#fed7aa' : '#ffffff';
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 12;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if ((p.dir === 1 && p.progress >= 1) || (p.dir === -1 && p.progress <= 0)) pulses.splice(i, 1);
+            }
+
+            for (const layer of layers) {
+                for (const n of layer) {
+                    const targetVis = Math.max(0.08, Math.min(1, Math.abs(n.activation)));
+                    n.displayAct += (targetVis - n.displayAct) * 0.14;
+
+                    const isSelected = n === selectedNode;
+                    const isHovered = n === hoveredNode;
+                    const color = layerColors[n.layer];
+
+                    if (isSelected || isHovered) {
+                        ctx.beginPath();
+                        ctx.arc(n.x, n.y, n.radius + 8, 0, Math.PI * 2);
+                        ctx.strokeStyle = isSelected ? '#ffffff' : '#8ab4f8';
+                        ctx.lineWidth = 1.8;
+                        ctx.stroke();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.radius + n.displayAct * 5, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(155, 114, 203, ${n.displayAct * 0.22})`;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0f1424';
+                    ctx.shadowColor = color;
+                    ctx.shadowBlur = 6 + n.displayAct * 18;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    ctx.lineWidth = 1.8 + n.displayAct * 1.8;
+                    ctx.strokeStyle = n.activation < 0 ? '#f43f5e' : color;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, Math.max(2, n.radius * 0.58 * n.displayAct), 0, Math.PI * 2);
+                    ctx.fillStyle = n.activation < 0 ? '#fda4af' : '#ffffff';
+                    ctx.fill();
+
+                    if (n.layer === 0 && n.label) {
+                        ctx.fillStyle = '#7dd3fc';
+                        ctx.font = 'bold 11.5px Segoe UI, Arial';
+                        ctx.textAlign = 'right';
+                        ctx.fillText(n.label, n.x - n.radius - 9, n.y + 1);
+
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '9.5px Consolas, monospace';
+                        ctx.fillText(`#${n.tokId}`, n.x - n.radius - 9, n.y + 13);
+                    }
+
+                    if (n.layer === 5 && n.label) {
+                        const isWin = n.index === activeOutputIndex;
+                        const barX = n.x + n.radius + 10;
+                        const barW = 92;
+
+                        ctx.fillStyle = isWin ? '#ffffff' : '#94a3b8';
+                        ctx.font = isWin ? 'bold 11.5px Segoe UI, Arial' : '11px Segoe UI, Arial';
+                        ctx.textAlign = 'left';
+                        ctx.fillText(`${n.label} (${(n.prob * 100).toFixed(0)}%)`, barX, n.y - 2);
+
+                        ctx.fillStyle = '#1b2238';
+                        ctx.fillRect(barX, n.y + 4, barW, 6);
+
+                        ctx.fillStyle = isWin ? '#f43f5e' : '#6366f1';
+                        ctx.fillRect(barX, n.y + 4, Math.max(3, barW * n.prob), 6);
+                    }
+                }
+            }
+
+            requestAnimationFrame(draw);
         }
 
-        taskInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') findTools();
-        });
+        function initStudio() {
+            try {
+                canvas = $('nnCanvas');
+                ctx = canvas.getContext('2d');
+                lossCanvas = $('lossCanvas');
+                lctx = lossCanvas.getContext('2d');
 
-        updateModeUI();
-        renderTools(aiToolsDB, 'All Popular AI Tools', `${aiToolsDB.length} verified tools`);
+                canvas.addEventListener('click', (e) => {
+                    const hit = getMouseNode(e);
+                    selectedNode = hit;
+                    updateInspectorUI();
+                    if (hit) addLog('INSPECT', `Locked ${hit.id} (${layerNames[hit.layer]}) | a=${hit.activation.toFixed(3)}`);
+                });
+
+                canvas.addEventListener('mousemove', (e) => {
+                    hoveredNode = getMouseNode(e);
+                    canvas.style.cursor = hoveredNode ? 'pointer' : 'crosshair';
+                });
+
+                $('questionInput').addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') runNetwork();
+                });
+
+                window.addEventListener('resize', () => buildNetwork(currentTokens, true));
+
+                setInterval(() => {
+                    if (!isRunning && connections.length > 0) {
+                        const c = connections[Math.floor(Math.random() * connections.length)];
+                        pulses.push({
+                            conn: c,
+                            progress: 0,
+                            dir: 1,
+                            speed: 0.011,
+                            color: c.weight >= 0 ? '#38bdf8' : '#f43f5e',
+                            strength: 0.28
+                        });
+                    }
+                }, 240);
+
+                updateKeyUI();
+                buildNetwork(currentTokens, false);
+                addLog('BOOT', 'Deep 6-Layer Transformer Studio live! (47 neurons active)', 'ok');
+                requestAnimationFrame(draw);
+            } catch (err) {
+                addLog('ERROR', err.message, 'bp');
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initStudio);
+        } else {
+            initStudio();
+        }
     </script>
 </body>
 </html>
